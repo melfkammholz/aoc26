@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Usage: aoc <day> <part> [input-file]
+#   no file + piped stdin  -> uses the pipe   (echo "..." | aoc 1 a)
+#   no file + terminal     -> DayXX/input.txt
+#   file "-"               -> read from the terminal
+set -euo pipefail
+
+[[ $# -ge 2 ]] || { echo "Usage: aoc <day> <part> [input-file | -]" >&2; exit 1; }
+
+day=$(printf "%02d" "$((10#$1))")
+part=${2^^}
+src="Day$day/$part.hs"
+exe="day$day${part,,}"
+
+[[ -f $src ]] || { echo "Error: $src not found" >&2; exit 1; }
+
+cabal build -v0 "exe:$exe"
+bin=$(cabal list-bin -v0 "exe:$exe")
+
+if [[ $# -ge 3 ]]; then
+  [[ $3 == - ]] && exec "$bin"
+  exec "$bin" < "$3"
+elif [[ ! -t 0 ]]; then
+  exec "$bin"
+else
+  exec "$bin" < "Day$day/input.txt"
+fi
+

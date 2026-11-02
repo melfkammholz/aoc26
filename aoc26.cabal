@@ -1,0 +1,30 @@
+cabal-version: 3.4
+name: aoc26
+version: 0.1.0.0
+
+common shared
+  hs-source-dirs: .
+  build-depends:
+    base,
+    relude,
+    containers,
+    extra,
+  ghc-options: -O2
+  default-language: GHC2024
+  default-extensions:
+    OrPatterns,
+    RebindableSyntax,
+    ImplicitPrelude
+  other-modules:
+    Prelude
+    Utils.IfThenElse
+
+executable day01a
+  import: shared
+  main-is: Day01/A.hs
+  ghc-options: -main-is Day01.A
+
+executable day01b
+  import: shared
+  main-is: Day01/B.hs
+  ghc-options: -main-is Day01.B
