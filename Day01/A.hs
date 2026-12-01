@@ -1,12 +1,16 @@
 module Day01.A where
 
-data Complexity = P | NP
+import Data.List.Extra (productOn')
+import Text.ParserCombinators.ReadP
 
-instance Eq Complexity where
-  (P ; NP) == (P ; NP) = True  -- ?
+
+idsP :: ReadP [Int]
+idsP = sepBy digitP newline
+
+solve :: [Int] -> IO ()
+solve ids = print (productOn' fst (takeEnd 3 (histogram ids)))
+
 
 main :: IO ()
-main = if return (P /= NP) :: IO Bool
-         then putStrLn "Unleash all evil."
-         else putStrLn "Hello, Advent of Code!"
+main = app idsP solve  -- 485695285
 
