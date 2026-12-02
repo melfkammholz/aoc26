@@ -2,10 +2,12 @@
 module Prelude
   ( module Prelude
   , module Utils.IfThenElse
+  , Down(..)
   , group
   , sort
   , sortOn
   , takeEnd
+  , mapMaybe
   ) where
 
 import "base" Prelude
@@ -13,7 +15,8 @@ import Control.Arrow ((&&&))
 import Data.Char (isDigit)
 import Data.List (group, sort, sortOn)
 import Data.List.Extra (takeEnd)
-import Data.Maybe (maybe)
+import Data.Maybe (mapMaybe, maybe)
+import Data.Ord (Down(..))
 import System.CPUTime
 import Text.ParserCombinators.ReadP (char, eof, many1, ReadP, readP_to_S, satisfy, skipSpaces)
 import Text.Printf

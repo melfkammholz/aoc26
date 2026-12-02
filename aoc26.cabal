@@ -28,3 +28,14 @@ executable day01b
   import: shared
   main-is: Day01/B.hs
   ghc-options: -main-is Day01.B
+
+executable day02a
+  import: shared
+  main-is: Day02/A.hs
+  ghc-options: -main-is Day02.A
+
+executable day02b
+  import: shared
+  main-is: Day02/B.hs
+  ghc-options: -main-is Day02.B
+
