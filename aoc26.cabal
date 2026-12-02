@@ -6,7 +6,6 @@ common shared
   hs-source-dirs: .
   build-depends:
     base,
-    relude,
     containers,
     extra,
   ghc-options: -O2
