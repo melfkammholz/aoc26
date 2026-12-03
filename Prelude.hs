@@ -2,6 +2,7 @@
 module Prelude
   ( module Prelude
   , module Utils.IfThenElse
+  , (<|>)
   , Down(..)
   , group
   , sort
@@ -12,6 +13,7 @@ module Prelude
 
 import "base" Prelude
 import Control.Arrow ((&&&))
+import Control.Applicative ((<|>))
 import Data.Char (isDigit)
 import Data.List (group, sort, sortOn)
 import Data.List.Extra (takeEnd)
