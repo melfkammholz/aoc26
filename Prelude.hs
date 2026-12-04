@@ -61,3 +61,6 @@ digitP = read <$> many1 (satisfy isDigit)
 histogram :: Ord a => [a] -> [(a, Int)]
 histogram = sortOn snd . map (head &&& length). group . sort
 
+update :: Eq a => a -> b -> [(a, b)] -> [(a, b)]
+update k v = map (\(m, w) -> if k == m then (m, v) else (m, w))
+
