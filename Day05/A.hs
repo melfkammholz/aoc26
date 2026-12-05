@@ -1,6 +1,5 @@
 module Day05.A where
 
-import Data.Set (Set)
 import Text.ParserCombinators.ReadP
 
 
@@ -21,16 +20,12 @@ buttonsP :: ReadP [Button]
 buttonsP = sepBy buttonP (char ' ')
 
 apply :: Int -> Button -> Int
-apply x (App y)     = x * 10 + y
+apply x (App y)     = 10 * x + y
 apply x (Mult y)    = x * y
 apply x (Div y)     = x `div` y
 apply 0 (Subst 0 z) = z
-apply x (Subst y z) = go x
-  where go 0 = 0
-        go x = let (q, r) = quotRem x 10 in go q * 10 + if r == y then z else r
-apply x Oct         = go x
-  where go 0 = 0
-        go y = let (q, r) = quotRem y 8 in go q * 10 + r
+apply x (Subst y z) = foldRadix 10 (\d s -> 10 * s + if d == y then z else d) 0 x
+apply x Oct         = foldRadix 8 (\d s -> 10 * s + d) 0 x
 apply x Bksp        = x `div` 10
 
 solve :: [Button] -> IO ()

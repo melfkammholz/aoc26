@@ -67,3 +67,6 @@ histogram = sortOn snd . map (head &&& length). group . sort
 update :: Eq a => a -> b -> [(a, b)] -> [(a, b)]
 update k v = map (\(m, w) -> if k == m then (m, v) else (m, w))
 
+foldRadix :: Integral a => a -> (a -> r -> r) -> r -> a -> r
+foldRadix b f e 0 = e
+foldRadix b f e n = let (q, r) = n `quotRem` b in f r (foldRadix b f e q)
