@@ -1,4 +1,5 @@
-{-# LANGUAGE NoImplicitPrelude, PackageImports #-}
+{-# LANGUAGE NoImplicitPrelude #-}
+{-# LANGUAGE PackageImports    #-}
 module Prelude
   ( module Prelude
   , module Utils.IfThenElse
@@ -14,17 +15,17 @@ module Prelude
   , digitP
   ) where
 
-import "base" Prelude
-import Control.Arrow ((&&&))
-import Control.Applicative ((<|>))
-import Data.List (group, sort, sortOn)
-import Data.List.Extra (takeEnd)
-import Data.Maybe (mapMaybe)
+import           Control.Applicative ((<|>))
+import           Control.Arrow       ((&&&))
+import           Data.List           (group, sort, sortOn)
+import           Data.List.Extra     (takeEnd)
+import           Data.Maybe          (mapMaybe)
+import           "base" Prelude
 
-import Utils.IfThenElse
-import Utils.Parser
-import Utils.Runner (app)
-import Utils.Search
+import           Utils.IfThenElse
+import           Utils.Parser
+import           Utils.Runner        (app)
+import           Utils.Search
 
 
 histogram :: Ord a => [a] -> [(a, Int)]

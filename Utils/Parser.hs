@@ -1,9 +1,10 @@
-{-# LANGUAGE NoImplicitPrelude, PackageImports #-}
+{-# LANGUAGE NoImplicitPrelude #-}
+{-# LANGUAGE PackageImports    #-}
 module Utils.Parser where
 
-import "base" Prelude
-import Data.Char (isDigit)
-import Text.ParserCombinators.ReadP
+import           Data.Char                    (isDigit)
+import           "base" Prelude
+import           Text.ParserCombinators.ReadP
 
 parse :: ReadP a -> String -> Maybe a
 parse p s =

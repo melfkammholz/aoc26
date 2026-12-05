@@ -1,8 +1,8 @@
 {-# LANGUAGE ViewPatterns #-}
 module Day02.A where
 
-import Data.Char (isLetter)
-import Text.ParserCombinators.ReadP
+import           Data.Char                    (isLetter)
+import           Text.ParserCombinators.ReadP
 
 
 travel :: String -> String -> Int

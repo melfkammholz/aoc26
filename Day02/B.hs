@@ -1,8 +1,8 @@
 {-# LANGUAGE ViewPatterns #-}
 module Day02.B where
 
-import Data.Char (isLetter)
-import Text.ParserCombinators.ReadP
+import           Data.Char                    (isLetter)
+import           Text.ParserCombinators.ReadP
 
 
 data Color = Red | Violet | Blue | Green | Yellow | Orange

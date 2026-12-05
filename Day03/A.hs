@@ -1,7 +1,7 @@
 module Day03.A where
 
-import qualified Data.Set as Set
-import Text.ParserCombinators.ReadP
+import qualified Data.Set                     as Set
+import           Text.ParserCombinators.ReadP
 
 
 data Cell = Ground | Tree

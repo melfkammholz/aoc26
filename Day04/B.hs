@@ -1,8 +1,8 @@
 module Day04.B where
 
-import Data.Char (isLetter)
-import Data.List (inits, find, singleton)
-import Text.ParserCombinators.ReadP
+import           Data.Char                    (isLetter)
+import           Data.List                    (find, inits, singleton)
+import           Text.ParserCombinators.ReadP
 
 
 solve :: [String] -> IO ()

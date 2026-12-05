@@ -1,7 +1,7 @@
 module Day01.A where
 
-import Data.List.Extra (productOn')
-import Text.ParserCombinators.ReadP
+import           Data.List.Extra              (productOn')
+import           Text.ParserCombinators.ReadP
 
 
 idsP :: ReadP [Int]

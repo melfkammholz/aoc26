@@ -1,6 +1,6 @@
 module Day05.B where
 
-import Text.ParserCombinators.ReadP
+import           Text.ParserCombinators.ReadP
 
 
 data Button = App Int | Mult Int | Div Int | Subst Int Int | Oct | Bksp

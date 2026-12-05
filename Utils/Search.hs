@@ -3,7 +3,12 @@
 --
 -- In this implementation, depth is carried as part of the search state and
 -- the set of visited states is exposed at the end.
-{-# LANGUAGE NoImplicitPrelude, PackageImports, TypeFamilies, DuplicateRecordFields, NoFieldSelectors, OverloadedRecordDot #-}
+{-# LANGUAGE DuplicateRecordFields #-}
+{-# LANGUAGE NoFieldSelectors      #-}
+{-# LANGUAGE NoImplicitPrelude     #-}
+{-# LANGUAGE OverloadedRecordDot   #-}
+{-# LANGUAGE PackageImports        #-}
+{-# LANGUAGE TypeFamilies          #-}
 module Utils.Search
   ( searchM
   , dfsM
@@ -19,19 +24,19 @@ module Utils.Search
   , Result(..)
   ) where
 
-import GHC.Records (HasField(..))
+import           GHC.Records           (HasField (..))
 
-import "base" Prelude
-import Utils.IfThenElse
-import Control.Monad (filterM)
-import Control.Monad.Reader
-import Data.Functor.Identity
-import Data.List (foldl')
-import Data.Map.Strict (Map)
-import qualified Data.Map.Strict as Map
-import Data.Sequence (Seq, ViewL (..), (|>))
-import qualified Data.Sequence as Seq
-import Data.Set (Set)
+import           Control.Monad         (filterM)
+import           Control.Monad.Reader
+import           Data.Functor.Identity
+import           Data.List             (foldl')
+import           Data.Map.Strict       (Map)
+import qualified Data.Map.Strict       as Map
+import           Data.Sequence         (Seq, ViewL (..), (|>))
+import qualified Data.Sequence         as Seq
+import           Data.Set              (Set)
+import           "base" Prelude
+import           Utils.IfThenElse
 
 class Applicative f => Test f r where
   test :: r -> f Bool
@@ -74,8 +79,9 @@ data State f s = State
   }
 
 data Result s =
-  Result { goal :: Maybe s
-         , paths :: Map s [s] }
+  Result { goal  :: Maybe s
+         , paths :: Map s [s]
+         }
 
 type SearchT f s = ReaderT (State f s)
 

@@ -1,11 +1,12 @@
-{-# LANGUAGE NoImplicitPrelude, PackageImports #-}
+{-# LANGUAGE NoImplicitPrelude #-}
+{-# LANGUAGE PackageImports    #-}
 module Utils.Runner where
 
-import "base" Prelude
-import Utils.Parser (parse)
-import System.CPUTime
-import Text.ParserCombinators.ReadP (ReadP)
-import Text.Printf
+import           "base" Prelude
+import           System.CPUTime
+import           Text.ParserCombinators.ReadP (ReadP)
+import           Text.Printf
+import           Utils.Parser                 (parse)
 
 app :: ReadP a -> (a -> IO ()) -> IO ()
 app p f = do

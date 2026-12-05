@@ -1,13 +1,17 @@
-{-# LANGUAGE NoImplicitPrelude, DataKinds, TypeFamilies, PackageImports, ViewPatterns #-}
+{-# LANGUAGE DataKinds         #-}
+{-# LANGUAGE NoImplicitPrelude #-}
+{-# LANGUAGE PackageImports    #-}
+{-# LANGUAGE TypeFamilies      #-}
+{-# LANGUAGE ViewPatterns      #-}
 module Utils.IfThenElse
   ( ifThenElse
   , ToBool (..)
   ) where
 
-import "base" Prelude
-import Data.Bool (bool)
-import Data.Type.Bool (type (&&))
-import Data.Proxy (Proxy (..))
+import           Data.Bool      (bool)
+import           Data.Proxy     (Proxy (..))
+import           Data.Type.Bool (type (&&))
+import           "base" Prelude
 
 
 class ToBool a where
