@@ -4,7 +4,20 @@
 -- In this implementation, depth is carried as part of the search state and
 -- the set of visited states is exposed at the end.
 {-# LANGUAGE NoImplicitPrelude, PackageImports, TypeFamilies, DuplicateRecordFields, NoFieldSelectors, OverloadedRecordDot #-}
-module Utils.Search where
+module Utils.Search
+  ( searchM
+  , dfsM
+  , bfsM
+  , dfs
+  , bfs
+  , pruning
+  , exhaustive
+
+  , path
+  , depth
+  , visited
+  , Result(..)
+  ) where
 
 import GHC.Records (HasField(..))
 
@@ -79,7 +92,9 @@ visited r = Map.keysSet r.paths
 
 searchM
   :: forall f s m. (Frontier f, Item f ~ s, Ord s, Monad m)
-  => (s -> SearchT f s m [s]) -> (s -> SearchT f s m Bool) -> s
+  => (s -> SearchT f s m [s])
+  -> (s -> SearchT f s m Bool)
+  -> s
   -> m (Result s)
 searchM nextM foundM start =
   loop (State start 0 (push empty start) (Map.singleton start [start]))
