@@ -2,6 +2,7 @@
 module Prelude
   ( module Prelude
   , module Utils.IfThenElse
+  , module Utils.Search
   , (<|>)
   , Down(..)
   , group
@@ -9,6 +10,7 @@ module Prelude
   , sortOn
   , takeEnd
   , mapMaybe
+  , digitP
   ) where
 
 import "base" Prelude
@@ -23,6 +25,7 @@ import System.CPUTime
 import Text.ParserCombinators.ReadP (char, eof, many1, ReadP, readP_to_S, satisfy, skipSpaces)
 import Text.Printf
 import Utils.IfThenElse
+import Utils.Search
 
 
 app :: ReadP a -> (a -> IO ()) -> IO ()

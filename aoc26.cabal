@@ -8,6 +8,7 @@ common shared
     base,
     containers,
     extra,
+    mtl,
   ghc-options: -O2
   default-language: GHC2024
   default-extensions:
@@ -17,6 +18,7 @@ common shared
   other-modules:
     Prelude
     Utils.IfThenElse
+    Utils.Search
 
 executable day01a
   import: shared
@@ -57,3 +59,13 @@ executable day04b
   import: shared
   main-is: Day04/B.hs
   ghc-options: -main-is Day04.B
+
+executable day05a
+  import: shared
+  main-is: Day05/A.hs
+  ghc-options: -main-is Day05.A
+
+executable day05b
+  import: shared
+  main-is: Day05/B.hs
+  ghc-options: -main-is Day05.B
