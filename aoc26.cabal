@@ -17,6 +17,7 @@ common shared
     ImplicitPrelude
   other-modules:
     Prelude
+    Utils.Graph
     Utils.IfThenElse
     Utils.Parser
     Utils.Runner
@@ -71,3 +72,13 @@ executable day05b
   import: shared
   main-is: Day05/B.hs
   ghc-options: -main-is Day05.B
+
+executable day06a
+  import: shared
+  main-is: Day06/A.hs
+  ghc-options: -main-is Day06.A
+
+executable day06b
+  import: shared
+  main-is: Day06/B.hs
+  ghc-options: -main-is Day06.B

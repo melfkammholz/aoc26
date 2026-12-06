@@ -37,3 +37,18 @@ update k v = map (\(m, w) -> if k == m then (m, v) else (m, w))
 foldRadix :: Integral a => a -> (a -> r -> r) -> r -> a -> r
 foldRadix b f e 0 = e
 foldRadix b f e n = let (q, r) = n `quotRem` b in f r (foldRadix b f e q)
+
+lcp :: Eq a => [a] -> [a] -> Int
+lcp []       _                    = 0
+lcp _        []                   = 0
+lcp (x : xs) (y : ys) | x == y    = 1 + lcp xs ys
+                      | otherwise = 0
+
+instance (Num a, Num b) => Num (a, b) where
+  (a, b) + (c, d) = (a + c, b + d)
+  (a, b) - (c, d) = (a - c, b - d)
+  (a, b) * (c, d) = (a * c, b * d)
+  abs (a, b) = (abs a, abs b)
+  signum (a, b) = (signum a, signum b)
+  fromInteger n = (fromInteger n, fromInteger n)
+

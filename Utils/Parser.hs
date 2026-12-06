@@ -15,6 +15,9 @@ parse p s =
 newline :: ReadP Char
 newline = char '\n'
 
+-- TODO fix
 digitP :: ReadP Int
 digitP = read <$> many1 (satisfy isDigit)
 
+numP :: ReadP Int
+numP = read <$> many1 (satisfy isDigit)

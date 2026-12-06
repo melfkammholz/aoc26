@@ -24,6 +24,8 @@ module Utils.Search
   , Result(..)
   ) where
 
+import           GHC.IsList            (IsList)
+import qualified GHC.IsList            as L
 import           GHC.Records           (HasField (..))
 
 import           Control.Monad         (filterM)
@@ -97,8 +99,8 @@ visited :: HasField "paths" r (Map s v) => r -> Set s
 visited r = Map.keysSet r.paths
 
 searchM
-  :: forall f s m. (Frontier f, Item f ~ s, Ord s, Monad m)
-  => (s -> SearchT f s m [s])
+  :: forall f s m l. (Frontier f, Item f ~ s, Ord s, Monad m, IsList l, L.Item l ~ s)
+  => (s -> SearchT f s m l)
   -> (s -> SearchT f s m Bool)
   -> s
   -> m (Result s)
@@ -116,31 +118,31 @@ searchM nextM foundM start =
           then pure (Result (Just s) st'.paths)
           else do
             ns <- runReaderT (nextM s) st'
-            loop (foldl' (discover s) st' ns)
+            loop (foldl' (discover s) st' (L.toList ns))
 
 discover :: (Frontier f, Item f ~ s, Ord s) => s -> State f s -> s -> State f s
 discover parent (State c d f p) n
   | n `Map.member` p = State c d f p
   | otherwise        = State c d (push f n) (Map.insert n (n : p Map.! parent) p)
 
-bfsM :: (Ord s, Monad m)
-     => (s -> SearchT (Queue s) s m [s])
+bfsM :: (Ord s, Monad m, IsList l, L.Item l ~ s)
+     => (s -> SearchT (Queue s) s m l)
      -> (s -> SearchT (Queue s) s m Bool)
      -> s -> m (Result s)
 bfsM = searchM @(Queue _)
 
-dfsM :: (Ord s, Monad m)
-     => (s -> SearchT (Stack s) s m [s])
+dfsM :: (Ord s, Monad m, IsList l, L.Item l ~ s)
+     => (s -> SearchT (Stack s) s m l)
      -> (s -> SearchT (Stack s) s m Bool)
      -> s -> m (Result s)
 dfsM = searchM @(Stack _)
 
-bfs :: Ord s
-    => (s -> Search (Queue s) s [s]) -> (s -> Search (Queue s) s Bool) -> s -> Result s
+bfs :: (Ord s, IsList l, L.Item l ~ s)
+    => (s -> Search (Queue s) s l) -> (s -> Search (Queue s) s Bool) -> s -> Result s
 bfs next found = runIdentity . bfsM next found
 
-dfs :: Ord s
-    => (s -> Search (Stack s) s [s]) -> (s -> Search (Stack s) s Bool) -> s -> Result s
+dfs :: (Ord s, IsList l, L.Item l ~ s)
+    => (s -> Search (Stack s) s l) -> (s -> Search (Stack s) s Bool) -> s -> Result s
 dfs next found = runIdentity . dfsM next found
 
 pruning :: Test m r => (s -> [s]) -> (s -> r) -> s -> m [s]
