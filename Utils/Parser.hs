@@ -2,6 +2,7 @@
 {-# LANGUAGE PackageImports    #-}
 module Utils.Parser where
 
+import           Control.Applicative ((<|>))
 import           Data.Char                    (isDigit)
 import           "base" Prelude
 import           Text.ParserCombinators.ReadP
@@ -20,4 +21,4 @@ digitP :: ReadP Int
 digitP = read <$> many1 (satisfy isDigit)
 
 numP :: ReadP Int
-numP = read <$> many1 (satisfy isDigit)
+numP = (char '+' *> pure id <|> char '-' *> pure negate <|> pure id) <*> (read <$> many1 (satisfy isDigit))

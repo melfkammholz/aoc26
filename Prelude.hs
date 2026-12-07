@@ -6,6 +6,7 @@ module Prelude
   , module Utils.Parser
   , module Utils.Search
   , app
+  , empty
   , (<|>)
   , group
   , sort
@@ -15,7 +16,7 @@ module Prelude
   , digitP
   ) where
 
-import           Control.Applicative ((<|>))
+import           Control.Applicative (empty, (<|>))
 import           Control.Arrow       ((&&&))
 import           Data.List           (group, sort, sortOn)
 import           Data.List.Extra     (takeEnd)
@@ -51,4 +52,8 @@ instance (Num a, Num b) => Num (a, b) where
   abs (a, b) = (abs a, abs b)
   signum (a, b) = (signum a, signum b)
   fromInteger n = (fromInteger n, fromInteger n)
+
+instance (Fractional a, Fractional b) => Fractional (a, b) where
+  (a, b) / (c, d) = (a / c, b / d)
+  fromRational r = (fromRational r, fromRational r)
 

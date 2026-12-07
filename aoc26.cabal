@@ -19,6 +19,7 @@ common shared
     Prelude
     Utils.Graph
     Utils.IfThenElse
+    Utils.LinAlg
     Utils.Parser
     Utils.Runner
     Utils.Search
@@ -82,3 +83,13 @@ executable day06b
   import: shared
   main-is: Day06/B.hs
   ghc-options: -main-is Day06.B
+
+executable day07a
+  import: shared
+  main-is: Day07/A.hs
+  ghc-options: -main-is Day07.A
+
+executable day07b
+  import: shared
+  main-is: Day07/B.hs
+  ghc-options: -main-is Day07.B
