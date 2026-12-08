@@ -93,3 +93,14 @@ executable day07b
   import: shared
   main-is: Day07/B.hs
   ghc-options: -main-is Day07.B
+
+executable day08a
+  import: shared
+  main-is: Day08/A.hs
+  ghc-options: -main-is Day08.A
+
+executable day08b
+  import: shared
+  main-is: Day08/B.hs
+  ghc-options: -main-is Day08.B
+
