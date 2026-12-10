@@ -5,6 +5,7 @@ version: 0.1.0.0
 common shared
   hs-source-dirs: .
   build-depends:
+    array,
     base,
     containers,
     extra,
@@ -113,3 +114,13 @@ executable day09b
   import: shared
   main-is: Day09/B.hs
   ghc-options: -main-is Day09.B
+
+executable day10a
+  import: shared
+  main-is: Day10/A.hs
+  ghc-options: -main-is Day10.A
+
+executable day10b
+  import: shared
+  main-is: Day10/B.hs
+  ghc-options: -main-is Day10.B

@@ -13,8 +13,10 @@ module Utils.Search
   ( searchM
   , dfsM
   , bfsM
+  , astarM
   , dfs
   , bfs
+  , astar
   , pruning
   , exhaustive
 
@@ -37,6 +39,7 @@ import qualified Data.Map.Strict       as Map
 import           Data.Sequence         (Seq, ViewL (..), (|>))
 import qualified Data.Sequence         as Seq
 import           Data.Set              (Set)
+import qualified Data.Set              as Set
 import           "base" Prelude
 import           Utils.IfThenElse
 
@@ -57,6 +60,7 @@ class Frontier f where
 
 newtype Queue a = Queue (Seq a)
 newtype Stack a = Stack [a]
+newtype LIFOHeap k a = LIFOHeap (Map k [a])
 
 instance Frontier (Queue a) where
   type Item (Queue a) = a
@@ -71,19 +75,32 @@ instance Frontier (Stack a) where
   empty = Stack []
   pop (Stack [])     = Nothing
   pop (Stack (x:xs)) = Just (x, Stack xs)
-  push (Stack xs) x  = Stack (x : xs)
+  push (Stack xs) x = Stack (x : xs)
+
+instance Ord k => Frontier (LIFOHeap k a) where
+  type Item (LIFOHeap k a) = (k, a)
+  empty = LIFOHeap Map.empty
+  pop (LIFOHeap h) = case Map.lookupMin h of
+    Nothing          -> Nothing
+    Just (k, [x])    -> Just ((k, x), LIFOHeap (Map.deleteMin h))
+    Just (k, x : _)  -> Just ((k, x), LIFOHeap (Map.updateMin (Just . drop 1) h))
+    Just (_, [])     -> pop (LIFOHeap (Map.deleteMin h))
+  push (LIFOHeap h) (k, x) = LIFOHeap (Map.insertWith (++) k [x] h)
 
 data State f s = State
   { current  :: s
   , depth    :: Int
   , frontier :: f
   , paths    :: Map s [s]
+  , depths   :: Map s Int
+  , closed   :: Set s
   }
 
 data Result s =
   Result { goal  :: Maybe s
          , paths :: Map s [s]
          }
+  deriving Show
 
 type SearchT f s = ReaderT (State f s)
 
@@ -104,26 +121,50 @@ searchM
   -> (s -> SearchT f s m Bool)
   -> s
   -> m (Result s)
-searchM nextM foundM start =
-  loop (State start 0 (push empty start) (Map.singleton start [start]))
+searchM = generalizedSearchM empty (const id) id (\_ _ -> False)
+
+generalizedSearchM
+  :: forall f s m l. (Frontier f, Ord s, Monad m, IsList l, L.Item l ~ s)
+  => f
+  -> (Int -> s -> Item f)
+  -> (Item f -> s)
+  -> (Int -> Int -> Bool)
+  -> (s -> SearchT f s m l)
+  -> (s -> SearchT f s m Bool)
+  -> s
+  -> m (Result s)
+generalizedSearchM initial wrap unwrap better nextM foundM start =
+  loop (State start 0 (push initial (wrap 0 start))
+              (Map.singleton start [start]) (Map.singleton start 0) Set.empty)
   where
     loop st = case pop st.frontier of
       Nothing        -> pure (Result Nothing st.paths)
-      Just (s, rest) -> do
-        let st' = st { current  = s
-                     , depth    = length (st.paths Map.! s) - 1
-                     , frontier = rest }
-        done <- runReaderT (foundM s) st'
-        if done
-          then pure (Result (Just s) st'.paths)
-          else do
-            ns <- runReaderT (nextM s) st'
-            loop (foldl' (discover s) st' (L.toList ns))
+      Just (x, rest)
+        | s `Set.member` st.closed -> loop st { frontier = rest }
+        | otherwise -> do
+            let st' = st { current  = s
+                         , depth    = st.depths Map.! s
+                         , frontier = rest
+                         , closed   = Set.insert s st.closed }
+            done <- runReaderT (foundM s) st'
+            if done
+              then pure (Result (Just s) st'.paths)
+              else do
+                ns <- runReaderT (nextM s) st'
+                loop (foldl' (discover wrap better s) st' (L.toList ns))
+        where s = unwrap x
 
-discover :: (Frontier f, Item f ~ s, Ord s) => s -> State f s -> s -> State f s
-discover parent (State c d f p) n
-  | n `Map.member` p = State c d f p
-  | otherwise        = State c d (push f n) (Map.insert n (n : p Map.! parent) p)
+discover :: (Frontier f, Ord s)
+         => (Int -> s -> Item f) -> (Int -> Int -> Bool) -> s -> State f s -> s -> State f s
+discover wrap better parent st n
+  | n `Set.member` st.closed = st
+  | Just d' <- Map.lookup n st.depths, not (better d' d) = st
+  | otherwise = st { frontier = push st.frontier (wrap d n)
+                   , paths    = Map.insert n (n : st.paths Map.! parent) st.paths
+                   , depths   = Map.insert n d st.depths
+                   }
+  where
+    d = st.depth + 1
 
 bfsM :: (Ord s, Monad m, IsList l, L.Item l ~ s)
      => (s -> SearchT (Queue s) s m l)
@@ -137,6 +178,13 @@ dfsM :: (Ord s, Monad m, IsList l, L.Item l ~ s)
      -> s -> m (Result s)
 dfsM = searchM @(Stack _)
 
+astarM :: (Ord s, Monad m, IsList l, L.Item l ~ s)
+       => (s -> Int)
+       -> (s -> SearchT (LIFOHeap Int s) s m l)
+       -> (s -> SearchT (LIFOHeap Int s) s m Bool)
+       -> s -> m (Result s)
+astarM h = generalizedSearchM empty (\d s -> (d + h s, s)) snd (\old new -> new < old)
+
 bfs :: (Ord s, IsList l, L.Item l ~ s)
     => (s -> Search (Queue s) s l) -> (s -> Search (Queue s) s Bool) -> s -> Result s
 bfs next found = runIdentity . bfsM next found
@@ -144,6 +192,11 @@ bfs next found = runIdentity . bfsM next found
 dfs :: (Ord s, IsList l, L.Item l ~ s)
     => (s -> Search (Stack s) s l) -> (s -> Search (Stack s) s Bool) -> s -> Result s
 dfs next found = runIdentity . dfsM next found
+
+astar :: (Ord s, IsList l, L.Item l ~ s)
+      => (s -> Int)
+      -> (s -> Search (LIFOHeap Int s) s l) -> (s -> Search (LIFOHeap Int s) s Bool) -> s -> Result s
+astar h next found = runIdentity . astarM h next found
 
 pruning :: Test m r => (s -> [s]) -> (s -> r) -> s -> m [s]
 pruning next p s = filterM (fmap not . test . p) (next s)

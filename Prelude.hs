@@ -14,6 +14,7 @@ module Prelude
   , takeEnd
   , mapMaybe
   , digitP
+  , dirs4
   ) where
 
 import           Control.Applicative (empty, (<|>))
@@ -56,4 +57,7 @@ instance (Num a, Num b) => Num (a, b) where
 instance (Fractional a, Fractional b) => Fractional (a, b) where
   (a, b) / (c, d) = (a / c, b / d)
   fromRational r = (fromRational r, fromRational r)
+
+dirs4 :: [(Int, Int)]
+dirs4 = [(1, 0), (0, 1), (-1, 0), (0, -1)]
 
