@@ -14,9 +14,11 @@ module Utils.Search
   , dfsM
   , bfsM
   , astarM
+  , dijkstraM
   , dfs
   , bfs
   , astar
+  , dijkstra
   , pruning
   , exhaustive
 
@@ -97,8 +99,9 @@ data State f s = State
   }
 
 data Result s =
-  Result { goal  :: Maybe s
-         , paths :: Map s [s]
+  Result { goal   :: Maybe s
+         , paths  :: Map s [s]
+         , depths :: Map s Int
          }
   deriving Show
 
@@ -121,10 +124,14 @@ searchM
   -> (s -> SearchT f s m Bool)
   -> s
   -> m (Result s)
-searchM = generalizedSearchM empty (const id) id (\_ _ -> False)
+searchM nextM = generalizedSearchM empty (const id) id (\_ _ -> False) (unitCost nextM)
+
+-- Lift a successor function to one where every step costs 1.
+unitCost :: (Functor f, IsList l) => (s -> f l) -> s -> f [(L.Item l, Int)]
+unitCost nextM = fmap (map (, 1) . L.toList) . nextM
 
 generalizedSearchM
-  :: forall f s m l. (Frontier f, Ord s, Monad m, IsList l, L.Item l ~ s)
+  :: forall f s m l. (Frontier f, Ord s, Monad m, IsList l, L.Item l ~ (s, Int))
   => f
   -> (Int -> s -> Item f)
   -> (Item f -> s)
@@ -138,7 +145,7 @@ generalizedSearchM initial wrap unwrap better nextM foundM start =
               (Map.singleton start [start]) (Map.singleton start 0) Set.empty)
   where
     loop st = case pop st.frontier of
-      Nothing        -> pure (Result Nothing st.paths)
+      Nothing        -> pure (Result Nothing st.paths st.depths)
       Just (x, rest)
         | s `Set.member` st.closed -> loop st { frontier = rest }
         | otherwise -> do
@@ -148,15 +155,15 @@ generalizedSearchM initial wrap unwrap better nextM foundM start =
                          , closed   = Set.insert s st.closed }
             done <- runReaderT (foundM s) st'
             if done
-              then pure (Result (Just s) st'.paths)
+              then pure (Result (Just s) st'.paths st'.depths)
               else do
                 ns <- runReaderT (nextM s) st'
                 loop (foldl' (discover wrap better s) st' (L.toList ns))
         where s = unwrap x
 
 discover :: (Frontier f, Ord s)
-         => (Int -> s -> Item f) -> (Int -> Int -> Bool) -> s -> State f s -> s -> State f s
-discover wrap better parent st n
+         => (Int -> s -> Item f) -> (Int -> Int -> Bool) -> s -> State f s -> (s, Int) -> State f s
+discover wrap better parent st (n, cost)
   | n `Set.member` st.closed = st
   | Just d' <- Map.lookup n st.depths, not (better d' d) = st
   | otherwise = st { frontier = push st.frontier (wrap d n)
@@ -164,7 +171,7 @@ discover wrap better parent st n
                    , depths   = Map.insert n d st.depths
                    }
   where
-    d = st.depth + 1
+    d = st.depth + cost
 
 bfsM :: (Ord s, Monad m, IsList l, L.Item l ~ s)
      => (s -> SearchT (Queue s) s m l)
@@ -183,7 +190,13 @@ astarM :: (Ord s, Monad m, IsList l, L.Item l ~ s)
        -> (s -> SearchT (LIFOHeap Int s) s m l)
        -> (s -> SearchT (LIFOHeap Int s) s m Bool)
        -> s -> m (Result s)
-astarM h = generalizedSearchM empty (\d s -> (d + h s, s)) snd (\old new -> new < old)
+astarM h nextM = generalizedSearchM empty (\d s -> (d + h s, s)) snd (\old new -> new < old) (unitCost nextM)
+
+dijkstraM :: (Ord s, Monad m, IsList l, L.Item l ~ (s, Int))
+          => (s -> SearchT (LIFOHeap Int s) s m l)
+          -> (s -> SearchT (LIFOHeap Int s) s m Bool)
+          -> s -> m (Result s)
+dijkstraM = generalizedSearchM empty (,) snd (\old new -> new < old)
 
 bfs :: (Ord s, IsList l, L.Item l ~ s)
     => (s -> Search (Queue s) s l) -> (s -> Search (Queue s) s Bool) -> s -> Result s
@@ -197,6 +210,10 @@ astar :: (Ord s, IsList l, L.Item l ~ s)
       => (s -> Int)
       -> (s -> Search (LIFOHeap Int s) s l) -> (s -> Search (LIFOHeap Int s) s Bool) -> s -> Result s
 astar h next found = runIdentity . astarM h next found
+
+dijkstra :: (Ord s, IsList l, L.Item l ~ (s, Int))
+         => (s -> Search (LIFOHeap Int s) s l) -> (s -> Search (LIFOHeap Int s) s Bool) -> s -> Result s
+dijkstra next found = runIdentity . dijkstraM next found
 
 pruning :: Test m r => (s -> [s]) -> (s -> r) -> s -> m [s]
 pruning next p s = filterM (fmap not . test . p) (next s)

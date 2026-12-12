@@ -24,7 +24,7 @@ distToS :: Grid -> Map.Map (Int, Int) Int
 distToS g = Map.unionsWith min [ Map.map (subtract 1 . length) (from s)
                                | s <- indices g, g ! s == 'S' ]
   where
-    from s = let Result _ paths = bfs next exhaustive s in paths
+    from s = let Result _ paths _ = bfs next exhaustive s in paths
     next = (\s -> [s + d | d <- dirs4]) `pruning` (\s -> g ! s == '#')
 
 solve :: [Grid] -> IO ()
@@ -36,7 +36,7 @@ solve = print . product . map go
         h s = maximum [dist Map.! x | x <- s]
         next s = pure [[if g ! (x + d) == '#' then x else x + d | x <- s] | d <- dirs4]
         done s = pure (all (\x -> g ! x == 'S') s)
-        len (Result (Just goal) paths) = length (paths Map.! goal) - 1
+        len (Result (Just goal) paths _) = length (paths Map.! goal) - 1
 
 
 main :: IO ()

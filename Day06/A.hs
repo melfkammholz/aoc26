@@ -14,7 +14,7 @@ graphP = Graph.fromAdjList <$> (sepBy ((,) <$> numP <*> (char '-' *> sepBy numP 
 
 distances :: Graph Int -> Int -> Map Int Int
 distances g c = Map.map (subtract 1 . length) ps
-  where Result _ ps = bfs (pure . flip Graph.neighbours g) exhaustive c
+  where Result _ ps _ = bfs (pure . flip Graph.neighbours g) exhaustive c
 
 ball :: Graph Int -> Int -> Map Int (Set Int)
 ball g c = Map.fromListWith Set.union [(d, Set.singleton v) | (v, d) <- Map.toList (distances g c)]

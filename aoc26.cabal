@@ -134,3 +134,8 @@ executable day11b
   import: shared
   main-is: Day11/B.hs
   ghc-options: -main-is Day11.B
+
+executable day12a
+  import: shared
+  main-is: Day12/A.hs
+  ghc-options: -main-is Day12.A

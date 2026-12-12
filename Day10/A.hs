@@ -27,7 +27,7 @@ solve = print . product . map go
       where
         next = (\s -> [s + d | d <- dirs4]) `pruning` (\s -> g ! s == '#')
         done s = pure (g ! s == 'S')
-        len (Result (Just goal) paths) = length (paths Map.! goal) - 1
+        len (Result (Just goal) paths _) = length (paths Map.! goal) - 1
 
 
 main :: IO ()
