@@ -27,7 +27,7 @@
   - $[*A]$: Multipliziert $X$ mit $A$
   - $[\/A]$: Dividiert $X$ mit $A$
   - $[A->B]$: Substituiert jedes Vorkommen von $A$ durch $B$ in $X$
-  - $["oct"]$: Stellt $X$ als Octal-Zahl dar
+  - $["oct"]$: Stellt $X$ als Oktal-Zahl dar
   - $["bksp"]$: Entfernt die rechteste Ziffer von $X$
   Finde (1) alle Zustände, die mit höchstens drei Tastendrücken erreichbar sind,
   und (2) alle erreichbaren Zustände.
@@ -87,7 +87,7 @@
   #set text(17pt)
 
   #grid(
-    columns: (1fr, 1.45fr),
+    columns: (1fr, 1.19fr),
     align: top,
     [
       *Formale Spezifikation der Semantik*
@@ -111,14 +111,11 @@
       apply x (Mult y)    = x * y
       apply x (Div y)     = x `div` y
       apply 0 (Subst 0 z) = z
-      apply x (Subst y z) = go x
-        where go 0 = 0
-              go x = let (q, r) = quotRem x 10
-                      in go q * 10 + if r == y then z else r
-      apply x Oct         = go x
-        where go 0 = 0
-              go y = let (q, r) = quotRem y 8
-                      in go q * 10 + r
+      apply x (Subst y z) =
+        foldRadix 10 (\d s ->
+          10 * s + if d == y then z else d) 0 x
+      apply x Oct         =
+        foldRadix 8 (\d s -> 10 * s + d) 0 x
       apply x Bksp        = x `div` 10
       ```
     ]
@@ -215,9 +212,9 @@
   -- Ergebnis einer Suche
   data Result s =
     Result { goal :: Maybe s       -- optionaler Zielzustand
-           , paths :: Map s [s] }  -- Adjazenzlisten des induzierten Suchbaums
+           , paths :: Map s [s] }  -- Pfade vom Startzustand zu einem anderen
 
-  -- Such-Monade basierend auf Reader-Monade (führt die Metadaten implizit mit)
+  -- Monade basierend auf Reader-Monade (führt die Metadaten implizit mit)
   type SearchT f s = ReaderT (State f s)
   type Search f s = SearchT f s Identity
   ```
